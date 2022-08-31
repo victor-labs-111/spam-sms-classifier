@@ -2,6 +2,8 @@ import re
 
 import numpy as np
 import pandas as pd
+from nltk.stem import PorterStemmer
+from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.model_selection import GroupShuffleSplit
 
 DATA_FILE = "dataset/SMSSpamCollection"
@@ -43,3 +45,11 @@ def group_split(df, seed=1):
     gss2 = GroupShuffleSplit(n_splits=1, test_size=0.25, random_state=seed)
     tr_idx, val_idx = next(gss2.split(rest, groups=rest.group))
     return rest.iloc[tr_idx], rest.iloc[val_idx], test
+
+
+ps = PorterStemmer()
+tokenize = CountVectorizer().build_analyzer()
+
+
+def stem_words(msg):
+    return [ps.stem(w) for w in tokenize(msg)]
