@@ -22,3 +22,24 @@ def load_data(path=DATA_FILE):
     df = pd.DataFrame(rows, columns=["label", "msg"])
     df["spam"] = (df.label == "spam").astype(int)
     return df, bad
+
+
+def make_group_id(msg):
+    # msgs that are the same apart from numbers / punctuation / case get the same id
+    # (same spam sent to many people with different phone numbers)
+    msg = msg.lower()
+    msg = re.sub(r"[0-9]", "#", msg)
+    msg = re.sub(r"[^a-z#\s]", " ", msg)
+    return " ".join(msg.split())
+
+
+def group_split(df, seed=1):
+    """train 60 / val 20 / test 20, msgs with the same group id always stay together"""
+    df = df.copy()
+    df["group"] = df.msg.apply(make_group_id)
+    gss = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=seed)
+    rest_idx, test_idx = next(gss.split(df, groups=df.group))
+    rest, test = df.iloc[rest_idx], df.iloc[test_idx]
+    gss2 = GroupShuffleSplit(n_splits=1, test_size=0.25, random_state=seed)
+    tr_idx, val_idx = next(gss2.split(rest, groups=rest.group))
+    return rest.iloc[tr_idx], rest.iloc[val_idx], test
