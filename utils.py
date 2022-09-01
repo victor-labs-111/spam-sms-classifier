@@ -53,3 +53,21 @@ tokenize = CountVectorizer().build_analyzer()
 
 def stem_words(msg):
     return [ps.stem(w) for w in tokenize(msg)]
+
+
+def pick_threshold(y, probs, min_precision=0.99):
+    # try thresholds 0.05, 0.06 ... 0.99 and keep the one with the best recall
+    # where precision on the val set is still >= min_precision
+    y = np.array(y)
+    best_t, best_rec = None, -1
+    for t in np.round(np.arange(0.05, 1.0, 0.01), 2):
+        pred = probs >= t
+        tp = np.sum(pred & (y == 1))
+        fp = np.sum(pred & (y == 0))
+        if tp + fp == 0:
+            continue
+        prec = tp / (tp + fp)
+        rec = tp / np.sum(y == 1)
+        if prec >= min_precision and rec >= best_rec:  # >= so a higher threshold wins a tie
+            best_t, best_rec = float(t), rec
+    return best_t

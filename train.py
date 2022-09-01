@@ -5,7 +5,9 @@ from sklearn.metrics import average_precision_score, classification_report
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 
-from utils import group_split, load_data, stem_words
+from utils import group_split, load_data, pick_threshold, stem_words
+
+MIN_PRECISION = 0.99
 
 df, bad = load_data()
 print("rows:", len(df), "bad lines:", bad)
@@ -29,6 +31,15 @@ p_nb = nb.predict_proba(val.msg)[:, 1]
 p_lr = lr.predict_proba(val.msg)[:, 1]
 
 # only val for now. test is for the very end
+# blocking a real msg is much worse than letting one spam through, so: the threshold with
+# the best recall while at least 99% of the blocked val msgs are spam
+results = {}
 for name, p in [("nb", p_nb), ("lr", p_lr)]:
-    print(name, "avg precision:", round(average_precision_score(val.spam, p), 4))
-    print(classification_report(val.spam, (p >= 0.5).astype(int), digits=3))
+    t = pick_threshold(val.spam, p, MIN_PRECISION)
+    pred = p >= t
+    tp = int(np.sum(pred & (val.spam == 1)))
+    fp = int(np.sum(pred & (val.spam == 0)))
+    results[name] = {"threshold": t, "avg_precision": average_precision_score(val.spam, p),
+                     "recall": tp / int(val.spam.sum()), "precision": tp / (tp + fp), "false_alarms": fp}
+    print(name, results[name])
+    # print(classification_report(val.spam, pred.astype(int), digits=3))
