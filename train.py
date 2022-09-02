@@ -1,11 +1,16 @@
+import json
+import os
+import pickle
+
 import numpy as np
+import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import average_precision_score, classification_report
+from sklearn.metrics import average_precision_score, classification_report  # noqa: F401
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 
-from utils import group_split, load_data, pick_threshold, stem_words
+from utils import group_split, keyword_rule, load_data, pick_threshold, stem_words
 
 MIN_PRECISION = 0.99
 
@@ -43,3 +48,24 @@ for name, p in [("nb", p_nb), ("lr", p_lr)]:
                      "recall": tp / int(val.spam.sum()), "precision": tp / (tp + fp), "false_alarms": fp}
     print(name, results[name])
     # print(classification_report(val.spam, pred.astype(int), digits=3))
+
+rule = val.msg.apply(keyword_rule)
+tp = int(((rule == 1) & (val.spam == 1)).sum())
+fp = int(((rule == 1) & (val.spam == 0)).sum())
+results["keyword_rule"] = {"recall": tp / int(val.spam.sum()), "precision": tp / (tp + fp), "false_alarms": fp}
+print("keyword rule", results["keyword_rule"])
+
+# model with the best recall at the precision target
+best = max(["nb", "lr"], key=lambda n: results[n]["recall"])
+print("using", best)
+model = nb if best == "nb" else lr
+
+os.makedirs("outputs", exist_ok=True)
+with open("outputs/val_results.json", "w") as f:
+    json.dump(results, f, indent=2)
+with open("outputs/threshold.json", "w") as f:
+    json.dump({"model": best, "threshold": results[best]["threshold"], "min_precision": MIN_PRECISION}, f, indent=2)
+pd.DataFrame({"row": val.index, "spam": val.spam, "p_nb": p_nb, "p_lr": p_lr}).to_csv(
+    "outputs/val_predictions.csv", index=False)
+with open("model.pkl", "wb") as f:
+    pickle.dump(model, f)

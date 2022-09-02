@@ -8,6 +8,8 @@ from sklearn.model_selection import GroupShuffleSplit
 
 DATA_FILE = "dataset/SMSSpamCollection"
 
+SPAM_WORDS = ["free", "win", "prize", "claim", "urgent", "cash", "txt", "call now"]
+
 
 def load_data(path=DATA_FILE):
     # reading line by line because pd.read_csv was giving 5572 rows instead of 5574
@@ -71,3 +73,12 @@ def pick_threshold(y, probs, min_precision=0.99):
         if prec >= min_precision and rec >= best_rec:  # >= so a higher threshold wins a tie
             best_t, best_rec = float(t), rec
     return best_t
+
+
+def keyword_rule(msg):
+    m = msg.lower()
+    if any(w in m for w in SPAM_WORDS):
+        return 1
+    if re.search(r"\d{5,}", m):  # long numbers = premium numbers / shortcodes
+        return 1
+    return 0
