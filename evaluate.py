@@ -1,10 +1,14 @@
 import json
+import os
 import pickle
 
+import matplotlib.pyplot as plt
 import numpy as np
-from sklearn.metrics import average_precision_score, confusion_matrix
+from sklearn.metrics import average_precision_score, confusion_matrix, precision_recall_curve
 
-from utils import false_alarms_per_1000, group_split, load_data
+from utils import false_alarms_per_1000, group_split, keyword_rule, load_data
+
+os.makedirs("outputs", exist_ok=True)
 
 df, _ = load_data()
 train, val, test = group_split(df)
@@ -19,11 +23,46 @@ thr = info["threshold"]
 p = model.predict_proba(test.msg)[:, 1]
 pred = (p >= thr).astype(int)
 
-tn, fp, fn, tp = confusion_matrix(y, pred).ravel()
-print("model:", info["model"], "threshold:", thr)
-print("confusion matrix")
+
+def summary(y, pred):
+    tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
+    return {
+        "tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp),
+        "precision": tp / (tp + fp) if tp + fp > 0 else None,
+        "recall": tp / (tp + fn),
+        "ham_blocked_per_1000": false_alarms_per_1000(fp, tn),
+    }
+
+
+results = {
+    "model": info["model"],
+    "threshold": thr,
+    "test_size": len(test),
+    "test_spam": int(y.sum()),
+    "chosen_model": summary(y, pred),
+    "keyword_rule": summary(y, test.msg.apply(keyword_rule).values),
+    "always_ham": summary(y, np.zeros(len(y), dtype=int)),
+    "avg_precision": average_precision_score(y, p),
+}
+for k in ["chosen_model", "keyword_rule", "always_ham"]:
+    print(k, results[k])
+print("confusion matrix (chosen model)")
 print(confusion_matrix(y, pred))
-print("precision", tp / (tp + fp), "recall", tp / (tp + fn))
-print("ham blocked per 1000 ham:", false_alarms_per_1000(fp, tn))
-print("avg precision", average_precision_score(y, p))
-print("spam in test:", np.sum(y))
+
+# precision recall curve
+prec, rec, _ = precision_recall_curve(y, p)
+plt.figure(figsize=(6, 4.5))
+plt.plot(rec, prec, label=f"{info['model']}, AP = {results['avg_precision']:.3f}")
+m = results["chosen_model"]
+plt.plot(m["recall"], m["precision"], "ro", label=f"threshold {thr}")
+r = results["keyword_rule"]
+plt.plot(r["recall"], r["precision"], "kx", markersize=9, label="keyword rule")
+plt.xlabel("recall")
+plt.ylabel("precision")
+plt.title("test set")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.savefig("outputs/pr_curve.png")
+
+with open("outputs/test_results.json", "w") as f:
+    json.dump(results, f, indent=2)
