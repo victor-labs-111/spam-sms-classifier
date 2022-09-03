@@ -82,3 +82,10 @@ def keyword_rule(msg):
     if re.search(r"\d{5,}", m):  # long numbers = premium numbers / shortcodes
         return 1
     return 0
+
+
+def false_alarms_per_1000(fp, tn):
+    # out of 1000 ham msgs, how many would get blocked
+    if fp + tn == 0:
+        return None  # no ham at all
+    return fp / (fp + tn) * 1000
