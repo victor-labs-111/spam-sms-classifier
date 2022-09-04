@@ -3,3 +3,4 @@ __pycache__/
 venv/
 .idea/
 *.pkl
+.pytest_cache/
