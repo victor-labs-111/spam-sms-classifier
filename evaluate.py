@@ -4,7 +4,8 @@ import pickle
 
 import matplotlib.pyplot as plt
 import numpy as np
-from sklearn.metrics import average_precision_score, confusion_matrix, precision_recall_curve
+from sklearn.calibration import calibration_curve
+from sklearn.metrics import average_precision_score, brier_score_loss, confusion_matrix, precision_recall_curve
 
 from utils import false_alarms_per_1000, group_split, keyword_rule, load_data
 
@@ -63,6 +64,21 @@ plt.title("test set")
 plt.legend()
 plt.grid(alpha=0.3)
 plt.savefig("outputs/pr_curve.png")
+
+# calibration. the threshold is on the probabilities so check if they mean anything
+p_val = model.predict_proba(val.msg)[:, 1]
+results["brier_val"] = brier_score_loss(val.spam, p_val)
+results["brier_test"] = brier_score_loss(y, p)
+print("brier val/test:", results["brier_val"], results["brier_test"])
+plt.figure(figsize=(5, 5))
+for name, yy, pp in [("val", val.spam, p_val), ("test", y, p)]:
+    frac_pos, mean_pred = calibration_curve(yy, pp, n_bins=10)
+    plt.plot(mean_pred, frac_pos, "o-", label=name)
+plt.plot([0, 1], [0, 1], "k--", label="perfect")
+plt.xlabel("predicted probability")
+plt.ylabel("fraction of spam")
+plt.legend()
+plt.savefig("outputs/calibration.png")
 
 with open("outputs/test_results.json", "w") as f:
     json.dump(results, f, indent=2)
