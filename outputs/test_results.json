@@ -1,15 +1,15 @@
 {
   "model": "lr",
-  "threshold": 0.32,
+  "threshold": 0.39,
   "test_size": 1131,
   "test_spam": 146,
   "chosen_model": {
     "tn": 982,
     "fp": 3,
-    "fn": 22,
-    "tp": 124,
-    "precision": 0.9763779527559056,
-    "recall": 0.8493150684931506,
+    "fn": 15,
+    "tp": 131,
+    "precision": 0.9776119402985075,
+    "recall": 0.8972602739726028,
     "ham_blocked_per_1000": 3.045685279187817
   },
   "keyword_rule": {
@@ -30,7 +30,7 @@
     "recall": 0.0,
     "ham_blocked_per_1000": 0.0
   },
-  "avg_precision": 0.9680960399304901,
-  "brier_val": 0.032573626501911965,
-  "brier_test": 0.02900434504620777
+  "avg_precision": 0.9780889518911465,
+  "brier_val": 0.015608036296610003,
+  "brier_test": 0.015632605004438305
 }

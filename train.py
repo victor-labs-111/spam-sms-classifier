@@ -27,7 +27,9 @@ assert not set(val.group) & set(test.group)
 
 # vectorizer inside the pipeline so it only learns words from train
 nb = Pipeline([("vec", CountVectorizer()), ("clf", MultinomialNB())])
-lr = Pipeline([("vec", TfidfVectorizer()), ("clf", LogisticRegression(max_iter=1000))])
+lr = Pipeline([("vec", TfidfVectorizer()), ("clf", LogisticRegression(C=10, max_iter=1000))])
+# lr = Pipeline([("vec", TfidfVectorizer()), ("clf", LogisticRegression(max_iter=1000))])  # C=1, see notebook
+# TODO try char n-grams
 
 nb.fit(train.msg, train.spam)
 lr.fit(train.msg, train.spam)

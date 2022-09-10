@@ -1,5 +1,5 @@
 {
   "model": "lr",
-  "threshold": 0.32,
+  "threshold": 0.39,
   "min_precision": 0.99
 }

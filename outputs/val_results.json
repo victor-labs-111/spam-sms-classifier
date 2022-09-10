@@ -7,10 +7,10 @@
     "false_alarms": 0
   },
   "lr": {
-    "threshold": 0.32,
-    "avg_precision": 0.973407882517747,
-    "recall": 0.879746835443038,
-    "precision": 0.9928571428571429,
+    "threshold": 0.39,
+    "avg_precision": 0.977058860370939,
+    "recall": 0.9113924050632911,
+    "precision": 0.993103448275862,
     "false_alarms": 1
   },
   "keyword_rule": {
