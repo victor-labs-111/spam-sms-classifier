@@ -10,7 +10,7 @@ from sklearn.metrics import average_precision_score, classification_report  # no
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 
-from utils import group_split, keyword_rule, load_data, pick_threshold, stem_words
+from utils import group_split, keyword_rule, load_data, pick_threshold
 
 MIN_PRECISION = 0.99
 
@@ -26,7 +26,7 @@ assert not set(train.group) & set(test.group)
 assert not set(val.group) & set(test.group)
 
 # vectorizer inside the pipeline so it only learns words from train
-nb = Pipeline([("vec", CountVectorizer(analyzer=stem_words)), ("clf", MultinomialNB())])
+nb = Pipeline([("vec", CountVectorizer()), ("clf", MultinomialNB())])
 lr = Pipeline([("vec", TfidfVectorizer()), ("clf", LogisticRegression(max_iter=1000))])
 
 nb.fit(train.msg, train.spam)
