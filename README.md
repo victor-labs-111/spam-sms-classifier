@@ -1,10 +1,8 @@
 # spam-sms-classifier
 
-SMS spam detection with simple ML (Naive Bayes / Logistic Regression) vs a keyword rule.
+SMS spam detection with simple ML models (Naive Bayes / Logistic Regression) vs a keyword rule.
 
-In my summer internship I worked on classifying support tickets, so I wanted to do a spam filter
-properly on a public dataset. Main thing I cared about: **a real msg getting blocked is much worse
-than one spam getting through** (OTPs, msgs from home etc.), so I don't use accuracy to compare.
+I wanted to do a spam filter on a public dataset. Main thing I cared about: **a real msg getting blocked is much worse than one spam getting through** (OTPs, msgs from home etc.), so I don't use accuracy to compare.
 
 ## Dataset
 
